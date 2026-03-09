@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fiber Network Works – Finance Manager</title>
+
+  <!-- PWA Meta Tags -->
+  <meta name="application-name" content="FNW Finance">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FNW Finance">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#161b22">
+  <meta name="msapplication-TileColor" content="#0d1117">
+  <meta name="msapplication-TileImage" content="icons/icon-144.png">
+  <meta name="description" content="Financial monitoring app for Fiber Network Works">
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Icons -->
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
+
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1c2333;
+    --border: #30363d;
+    --accent: #f78166;
+    --accent2: #58a6ff;
+    --accent3: #3fb950;
+    --accent4: #d29922;
+    --text: #e6edf3;
+    --text2: #8b949e;
+    --danger: #f85149;
+    --card-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+
+  /* TOP HEADER */
+  .top-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .top-bar .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon { width: 36px; height: 36px; background: linear-gradient(135deg, #f78166, #58a6ff); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 18px; color: #fff; }
+  .logo-text { font-family: 'Rajdhani', sans-serif; font-size: 16px; font-weight: 700; line-height: 1.1; }
+  .logo-text span { display: block; font-size: 11px; color: var(--text2); font-weight: 400; font-family: 'Nunito', sans-serif; }
+  .top-bar-right { display: flex; gap: 8px; align-items: center; }
+  .date-badge { font-size: 11px; color: var(--text2); background: var(--surface2); padding: 4px 10px; border-radius: 20px; border: 1px solid var(--border); }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex; z-index: 100;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 10px 4px 8px; cursor: pointer; transition: all 0.2s; gap: 3px; border: none; background: none; color: var(--text2); }
+  .nav-item.active { color: var(--accent2); }
+  .nav-item svg { width: 22px; height: 22px; }
+  .nav-item span { font-size: 10px; font-weight: 600; }
+  .nav-item.active span { color: var(--accent2); }
+
+  /* MAIN CONTENT */
+  .main { padding: 16px; padding-bottom: 80px; max-width: 480px; margin: 0 auto; }
+
+  /* SCREENS */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* CARDS */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: var(--card-shadow); }
+  .card-title { font-family: 'Rajdhani', sans-serif; font-size: 13px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 10px; }
+
+  /* STAT GRID */
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; position: relative; overflow: hidden; }
+  .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+  .stat-card.blue::before { background: var(--accent2); }
+  .stat-card.green::before { background: var(--accent3); }
+  .stat-card.red::before { background: var(--danger); }
+  .stat-card.orange::before { background: var(--accent4); }
+  .stat-label { font-size: 11px; color: var(--text2); margin-bottom: 6px; font-weight: 600; }
+  .stat-value { font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; }
+  .stat-value.blue { color: var(--accent2); }
+  .stat-value.green { color: var(--accent3); }
+  .stat-value.red { color: var(--danger); }
+  .stat-value.orange { color: var(--accent4); }
+  .stat-sub { font-size: 10px; color: var(--text2); margin-top: 3px; }
+
+  /* QUICK ACTIONS */
+  .quick-actions { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin-bottom: 12px; }
+  .qa-btn { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 6px; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; transition: all 0.2s; }
+  .qa-btn:active { transform: scale(0.95); }
+  .qa-btn:hover { border-color: var(--accent2); }
+  .qa-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .qa-label { font-size: 10px; color: var(--text2); font-weight: 600; text-align: center; line-height: 1.2; }
+
+  /* SECTION TITLE */
+  .section-title { font-family: 'Rajdhani', sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+  .section-title .see-all { font-size: 12px; color: var(--accent2); font-family: 'Nunito', sans-serif; font-weight: 600; cursor: pointer; }
+
+  /* TRANSACTION LIST */
+  .txn-list { display: flex; flex-direction: column; gap: 8px; }
+  .txn-item { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: flex; align-items: center; gap: 12px; }
+  .txn-icon { width: 38px; height: 38px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .txn-info { flex: 1; min-width: 0; }
+  .txn-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .txn-cat { font-size: 11px; color: var(--text2); margin-top: 1px; }
+  .txn-amount { font-family: 'Rajdhani', sans-serif; font-size: 16px; font-weight: 700; white-space: nowrap; }
+  .txn-date { font-size: 10px; color: var(--text2); text-align: right; margin-top: 2px; }
+
+  /* FORMS */
+  .form-group { margin-bottom: 14px; }
+  .form-label { font-size: 12px; color: var(--text2); font-weight: 600; margin-bottom: 6px; display: block; text-transform: uppercase; letter-spacing: 0.5px; }
+  .form-input, .form-select { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; color: var(--text); font-size: 14px; font-family: 'Nunito', sans-serif; outline: none; transition: border-color 0.2s; }
+  .form-input:focus, .form-select:focus { border-color: var(--accent2); }
+  .form-select option { background: var(--surface2); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* BUTTONS */
+  .btn { padding: 12px 20px; border-radius: 8px; font-family: 'Rajdhani', sans-serif; font-size: 16px; font-weight: 700; letter-spacing: 0.5px; cursor: pointer; border: none; width: 100%; transition: all 0.2s; }
+  .btn-primary { background: linear-gradient(135deg, #58a6ff, #1f6feb); color: #fff; }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-success { background: linear-gradient(135deg, #3fb950, #238636); color: #fff; }
+  .btn-danger { background: linear-gradient(135deg, #f85149, #da3633); color: #fff; }
+  .btn-sm { padding: 6px 12px; font-size: 13px; width: auto; border-radius: 6px; }
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  .btn-outline:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  /* MODAL */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200; display: none; align-items: flex-end; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--surface); border-radius: 20px 20px 0 0; padding: 20px; width: 100%; max-height: 90vh; overflow-y: auto; border: 1px solid var(--border); border-bottom: none; animation: slideUp 0.3s ease; }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .modal-handle { width: 40px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 16px; }
+  .modal-title { font-family: 'Rajdhani', sans-serif; font-size: 20px; font-weight: 700; margin-bottom: 16px; }
+
+  /* BADGES */
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+  .badge-green { background: rgba(63,185,80,0.15); color: var(--accent3); border: 1px solid rgba(63,185,80,0.3); }
+  .badge-red { background: rgba(248,81,73,0.15); color: var(--danger); border: 1px solid rgba(248,81,73,0.3); }
+  .badge-blue { background: rgba(88,166,255,0.15); color: var(--accent2); border: 1px solid rgba(88,166,255,0.3); }
+  .badge-orange { background: rgba(210,153,34,0.15); color: var(--accent4); border: 1px solid rgba(210,153,34,0.3); }
+
+  /* LIST ITEMS */
+  .list-item { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 8px; }
+  .list-item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .list-item-title { font-size: 15px; font-weight: 700; }
+  .list-item-sub { font-size: 12px; color: var(--text2); }
+
+  /* TABS */
+  .tabs { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 2px; }
+  .tab { padding: 7px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; border: 1px solid var(--border); background: transparent; color: var(--text2); white-space: nowrap; transition: all 0.2s; }
+  .tab.active { background: var(--accent2); color: #fff; border-color: var(--accent2); }
+
+  /* PROGRESS BAR */
+  .progress-bar { background: var(--surface2); border-radius: 4px; height: 6px; overflow: hidden; margin-top: 6px; }
+  .progress-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+
+  /* BANK CARD */
+  .bank-card { background: linear-gradient(135deg, #1c2333, #2d333b); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 10px; position: relative; overflow: hidden; }
+  .bank-card::after { content: ''; position: absolute; top: -30px; right: -30px; width: 100px; height: 100px; border-radius: 50%; background: rgba(88,166,255,0.08); }
+  .bank-name { font-size: 12px; color: var(--text2); margin-bottom: 8px; font-weight: 600; }
+  .bank-balance { font-family: 'Rajdhani', sans-serif; font-size: 28px; font-weight: 700; color: var(--accent2); }
+  .bank-account { font-size: 12px; color: var(--text2); margin-top: 8px; letter-spacing: 2px; }
+
+  /* EMPTY STATE */
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--text2); }
+  .empty-state .emoji { font-size: 48px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; }
+
+  /* CHART */
+  .chart-bar-wrap { display: flex; align-items: flex-end; gap: 4px; height: 80px; margin: 10px 0 4px; }
+  .chart-bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; height: 100%; justify-content: flex-end; }
+  .chart-bar { width: 100%; border-radius: 4px 4px 0 0; min-height: 4px; transition: height 0.5s ease; }
+  .chart-label { font-size: 9px; color: var(--text2); margin-top: 4px; }
+
+  /* HEADER WITH BACK */
+  .screen-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .back-btn { width: 34px; height: 34px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text); flex-shrink: 0; }
+
+  /* DIVIDER */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+
+  /* SUMMARY ROW */
+  .summary-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .summary-row:last-child { border-bottom: none; }
+  .summary-key { font-size: 13px; color: var(--text2); }
+  .summary-val { font-family: 'Rajdhani', sans-serif; font-size: 16px; font-weight: 700; }
+
+  /* ALERT */
+  .alert { border-radius: 8px; padding: 10px 14px; margin-bottom: 10px; font-size: 13px; display: flex; gap: 8px; align-items: center; }
+  .alert-warn { background: rgba(210,153,34,0.1); border: 1px solid rgba(210,153,34,0.3); color: var(--accent4); }
+  .alert-info { background: rgba(88,166,255,0.1); border: 1px solid rgba(88,166,255,0.3); color: var(--accent2); }
+
+  /* FAB */
+  .fab { position: fixed; bottom: 76px; right: 18px; width: 52px; height: 52px; border-radius: 14px; background: linear-gradient(135deg, #58a6ff, #1f6feb); border: none; color: #fff; font-size: 26px; cursor: pointer; box-shadow: 0 4px 20px rgba(88,166,255,0.4); display: flex; align-items: center; justify-content: center; z-index: 90; transition: all 0.2s; }
+  .fab:active { transform: scale(0.93); }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <div class="logo">
+    <div class="logo-icon">FN</div>
+    <div class="logo-text">Fiber Network Works <span>Finance Manager</span></div>
+  </div>
+  <div class="top-bar-right">
+    <div class="date-badge" id="todayDate"></div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ===================== DASHBOARD ===================== -->
+  <div class="screen active" id="screen-dashboard">
+    <div class="stat-grid">
+      <div class="stat-card blue">
+        <div class="stat-label">💳 Bank Balance</div>
+        <div class="stat-value blue" id="dash-balance">₹0</div>
+        <div class="stat-sub" id="dash-accounts">0 accounts</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">📈 Monthly Income</div>
+        <div class="stat-value green" id="dash-income">₹0</div>
+        <div class="stat-sub" id="dash-income-count">0 entries</div>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-label">📉 Monthly Expense</div>
+        <div class="stat-value red" id="dash-expense">₹0</div>
+        <div class="stat-sub" id="dash-expense-count">0 entries</div>
+      </div>
+      <div class="stat-card orange">
+        <div class="stat-label">💰 Net Profit</div>
+        <div class="stat-value orange" id="dash-profit">₹0</div>
+        <div class="stat-sub" id="dash-profit-label">This month</div>
+      </div>
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <div class="section-title">Quick Actions</div>
+    <div class="quick-actions">
+      <div class="qa-btn" onclick="openModal('modal-add-income')">
+        <div class="qa-icon" style="background:rgba(63,185,80,0.15)">💰</div>
+        <div class="qa-label">Add Income</div>
+      </div>
+      <div class="qa-btn" onclick="openModal('modal-add-expense')">
+        <div class="qa-icon" style="background:rgba(248,81,73,0.15)">💸</div>
+        <div class="qa-label">Add Expense</div>
+      </div>
+      <div class="qa-btn" onclick="showScreen('screen-salary')">
+        <div class="qa-icon" style="background:rgba(88,166,255,0.15)">👷</div>
+        <div class="qa-label">Pay Salary</div>
+      </div>
+      <div class="qa-btn" onclick="showScreen('screen-vendors')">
+        <div class="qa-icon" style="background:rgba(210,153,34,0.15)">🏭</div>
+        <div class="qa-label">Pay Vendor</div>
+      </div>
+    </div>
+
+    <!-- CHART -->
+    <div class="card">
+      <div class="card-title">📊 Monthly Overview</div>
+      <div class="chart-bar-wrap" id="dash-chart"></div>
+      <div style="display:flex;gap:12px;margin-top:6px;">
+        <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2)"><div style="width:10px;height:10px;border-radius:3px;background:var(--accent3)"></div>Income</div>
+        <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2)"><div style="width:10px;height:10px;border-radius:3px;background:var(--danger)"></div>Expense</div>
+      </div>
+    </div>
+
+    <!-- ALERTS -->
+    <div id="dash-alerts"></div>
+
+    <!-- RECENT TXN -->
+    <div class="section-title">Recent Transactions <span class="see-all" onclick="showScreen('screen-transactions')">See All</span></div>
+    <div class="txn-list" id="dash-recent-txn">
+      <div class="empty-state"><div class="emoji">📂</div><p>No transactions yet.<br>Add income or expense to start.</p></div>
+    </div>
+  </div>
+
+  <!-- ===================== TRANSACTIONS ===================== -->
+  <div class="screen" id="screen-transactions">
+    <div class="section-title">All Transactions</div>
+    <div class="tabs">
+      <div class="tab active" onclick="filterTxn('all',this)">All</div>
+      <div class="tab" onclick="filterTxn('income',this)">Income</div>
+      <div class="tab" onclick="filterTxn('expense',this)">Expense</div>
+      <div class="tab" onclick="filterTxn('salary',this)">Salary</div>
+      <div class="tab" onclick="filterTxn('vendor',this)">Vendor</div>
+    </div>
+    <div class="txn-list" id="all-txn-list"></div>
+    <button class="fab" onclick="openModal('modal-add-income')" title="Add">+</button>
+  </div>
+
+  <!-- ===================== BANK ACCOUNTS ===================== -->
+  <div class="screen" id="screen-banks">
+    <div class="section-title">Bank Accounts <span class="see-all" onclick="openModal('modal-add-bank')">+ Add</span></div>
+    <div id="bank-list"></div>
+    <div class="card" style="margin-top:14px;">
+      <div class="card-title">Total Balance</div>
+      <div style="font-family:'Rajdhani',sans-serif;font-size:32px;font-weight:700;color:var(--accent2)" id="total-balance-big">₹0</div>
+      <div style="font-size:12px;color:var(--text2);margin-top:4px" id="bank-count-text">Across 0 accounts</div>
+    </div>
+  </div>
+
+  <!-- ===================== SALARY ===================== -->
+  <div class="screen" id="screen-salary">
+    <div class="section-title">Employee Salaries <span class="see-all" onclick="openModal('modal-add-employee')">+ Employee</span></div>
+    <div class="alert alert-info">💡 Mark salaries as paid each month to track outflow.</div>
+    <div class="card">
+      <div class="summary-row"><span class="summary-key">Total Monthly Payroll</span><span class="summary-val green" id="total-payroll">₹0</span></div>
+      <div class="summary-row"><span class="summary-key">Paid This Month</span><span class="summary-val green" id="paid-salary">₹0</span></div>
+      <div class="summary-row"><span class="summary-key">Pending</span><span class="summary-val red" id="pending-salary">₹0</span></div>
+    </div>
+    <div id="employee-list"></div>
+  </div>
+
+  <!-- ===================== VENDORS ===================== -->
+  <div class="screen" id="screen-vendors">
+    <div class="section-title">Vendors <span class="see-all" onclick="openModal('modal-add-vendor')">+ Vendor</span></div>
+    <div id="vendor-list"></div>
+  </div>
+
+  <!-- ===================== REPORTS ===================== -->
+  <div class="screen" id="screen-reports">
+    <div class="section-title">Reports & Summary</div>
+    <div class="tabs">
+      <div class="tab active" onclick="showReport('pl',this)">P&L</div>
+      <div class="tab" onclick="showReport('expense-cat',this)">Expenses</div>
+      <div class="tab" onclick="showReport('salary-rep',this)">Salary</div>
+      <div class="tab" onclick="showReport('vendor-rep',this)">Vendors</div>
+    </div>
+    <div id="report-content"></div>
+    <button class="btn btn-outline" onclick="exportReport()" style="margin-top:10px;">📤 Export / Share Report</button>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="nav-item active" onclick="showScreen('screen-dashboard')" id="nav-dashboard">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    <span>Home</span>
+  </button>
+  <button class="nav-item" onclick="showScreen('screen-transactions')" id="nav-transactions">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+    <span>Txn</span>
+  </button>
+  <button class="nav-item" onclick="showScreen('screen-banks')" id="nav-banks">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"/></svg>
+    <span>Banks</span>
+  </button>
+  <button class="nav-item" onclick="showScreen('screen-salary')" id="nav-salary">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+    <span>Salary</span>
+  </button>
+  <button class="nav-item" onclick="showScreen('screen-reports')" id="nav-reports">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+    <span>Reports</span>
+  </button>
+</div>
+
+<!-- ===================== MODALS ===================== -->
+
+<!-- ADD INCOME -->
+<div class="modal-overlay" id="modal-add-income">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">💰 Add Income</div>
+    <div class="form-group"><label class="form-label">Customer Name</label><input class="form-input" id="inc-customer" placeholder="e.g. Ramesh Kumar" /></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Amount (₹)</label><input class="form-input" id="inc-amount" type="number" placeholder="0" /></div>
+      <div class="form-group"><label class="form-label">Date</label><input class="form-input" id="inc-date" type="date" /></div>
+    </div>
+    <div class="form-group"><label class="form-label">Plan Type</label>
+      <select class="form-select" id="inc-plan">
+        <option>Broadband - Home</option><option>Fiber - Premium</option><option>Business Leased Line</option><option>Corporate Plan</option><option>Other</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Payment Mode</label>
+        <select class="form-select" id="inc-mode"><option>UPI</option><option>Bank Transfer</option><option>Cash</option><option>Cheque</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Bank Account</label>
+        <select class="form-select" id="inc-bank"><option>-- Select --</option></select>
+      </div>
+    </div>
+    <div class="form-group"><label class="form-label">Invoice / Ref No.</label><input class="form-input" id="inc-invoice" placeholder="INV-001" /></div>
+    <button class="btn btn-success" onclick="addIncome()">✅ Save Income</button>
+    <button class="btn btn-outline" style="margin-top:8px;" onclick="closeModal('modal-add-income')">Cancel</button>
+  </div>
+</div>
+
+<!-- ADD EXPENSE -->
+<div class="modal-overlay" id="modal-add-expense">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">💸 Add Expense</div>
+    <div class="form-group"><label class="form-label">Description</label><input class="form-input" id="exp-desc" placeholder="e.g. Office electricity bill" /></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Amount (₹)</label><input class="form-input" id="exp-amount" type="number" placeholder="0" /></div>
+      <div class="form-group"><label class="form-label">Date</label><input class="form-input" id="exp-date" type="date" /></div>
+    </div>
+    <div class="form-group"><label class="form-label">Category</label>
+      <select class="form-select" id="exp-cat">
+        <option>Electricity Bill</option><option>Fuel / Travel</option><option>Office Supplies</option><option>Equipment / Hardware</option><option>Tower Rent</option><option>Maintenance</option><option>Bandwidth / NOC</option><option>Marketing</option><option>Miscellaneous</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Payment Mode</label>
+        <select class="form-select" id="exp-mode"><option>UPI</option><option>Bank Transfer</option><option>Cash</option><option>Cheque</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Bank Account</label>
+        <select class="form-select" id="exp-bank"><option>-- Select --</option></select>
+      </div>
+    </div>
+    <div class="form-group"><label class="form-label">Notes</label><input class="form-input" id="exp-notes" placeholder="Optional notes" /></div>
+    <button class="btn btn-danger" onclick="addExpense()">✅ Save Expense</button>
+    <button class="btn btn-outline" style="margin-top:8px;" onclick="closeModal('modal-add-expense')">Cancel</button>
+  </div>
+</div>
+
+<!-- ADD BANK -->
+<div class="modal-overlay" id="modal-add-bank">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🏦 Add Bank Account</div>
+    <div class="form-group"><label class="form-label">Account Name</label><input class="form-input" id="bank-name" placeholder="e.g. HDFC Current Account" /></div>
+    <div class="form-group"><label class="form-label">Bank Name</label><input class="form-input" id="bank-bank" placeholder="e.g. HDFC Bank" /></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Account Number</label><input class="form-input" id="bank-accno" placeholder="XXXX XXXX" /></div>
+      <div class="form-group"><label class="form-label">Opening Balance (₹)</label><input class="form-input" id="bank-balance" type="number" placeholder="0" /></div>
+    </div>
+    <div class="form-group"><label class="form-label">IFSC Code</label><input class="form-input" id="bank-ifsc" placeholder="HDFC0001234" /></div>
+    <button class="btn btn-primary" onclick="addBank()">✅ Save Account</button>
+    <button class="btn btn-outline" style="margin-top:8px;" onclick="closeModal('modal-add-bank')">Cancel</button>
+  </div>
+</div>
+
+<!-- ADD EMPLOYEE -->
+<div class="modal-overlay" id="modal-add-employee">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">👷 Add Employee</div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" id="emp-name" placeholder="Name" /></div>
+      <div class="form-group"><label class="form-label">Employee ID</label><input class="form-input" id="emp-id" placeholder="EMP001" /></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Designation</label><input class="form-input" id="emp-desg" placeholder="Technician" /></div>
+      <div class="form-group"><label class="form-label">Department</label>
+        <select class="form-select" id="emp-dept"><option>Technical</option><option>Sales</option><option>Admin</option><option>Support</option><option>Management</option></select>
+      </div>
+    </div>
+    <div class="form-group"><label class="form-label">Monthly Salary (₹)</label><input class="form-input" id="emp-salary" type="number" placeholder="0" /></div>
+    <div class="form-group"><label class="form-label">UPI / Account for Payment</label><input class="form-input" id="emp-upi" placeholder="UPI ID or Account Number" /></div>
+    <button class="btn btn-primary" onclick="addEmployee()">✅ Save Employee</button>
+    <button class="btn btn-outline" style="margin-top:8px;" onclick="closeModal('modal-add-employee')">Cancel</button>
+  </div>
+</div>
+
+<!-- PAY SALARY MODAL -->
+<div class="modal-overlay" id="modal-pay-salary">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">✅ Mark Salary Paid</div>
+    <div id="pay-salary-body"></div>
+    <button class="btn btn-success" onclick="confirmPaySalary()">✅ Mark as Paid</button>
+    <button class="btn btn-outline" style="margin-top:8px;" onclick="closeModal('modal-pay-salary')">Cancel</button>
+  </div>
+</div>
+
+<!-- ADD VENDOR -->
+<div class="modal-overlay" id="modal-add-vendor">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🏭 Add Vendor</div>
+    <div class="form-group"><label class="form-label">Vendor Name</label><input class="form-input" id="vnd-name" placeholder="e.g. RailWire Bandwidth" /></div>
+    <div class="form-group"><label class="form-label">Service Type</label>
+      <select class="form-select" id="vnd-type"><option>Bandwidth Provider</option><option>Tower Rent</option><option>Cable Supplier</option><option>Equipment Vendor</option><option>NOC Services</option><option>Office Rent</option><option>Other</option></select>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Contact</label><input class="form-input" id="vnd-contact" placeholder="Phone / Email" /></div>
+      <div class="form-group"><label class="form-label">Monthly Amount (₹)</label><input class="form-input" id="vnd-amount" type="number" placeholder="0" /></div>
+    </div>
+    <div class="form-group"><label class="form-label">Due Date (Day of Month)</label><input class="form-input" id="vnd-due" type="number" placeholder="e.g. 5" min="1" max="31" /></div>
+    <button class="btn btn-primary" onclick="addVendor()">✅ Save Vendor</button>
+    <button class="btn btn-outline" style="margin-top:8px;" onclick="closeModal('modal-add-vendor')">Cancel</button>
+  </div>
+</div>
+
+<!-- PAY VENDOR MODAL -->
+<div class="modal-overlay" id="modal-pay-vendor">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">💳 Pay Vendor</div>
+    <div id="pay-vendor-body"></div>
+    <button class="btn btn-success" onclick="confirmPayVendor()">✅ Record Payment</button>
+    <button class="btn btn-outline" style="margin-top:8px;" onclick="closeModal('modal-pay-vendor')">Cancel</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA STORE
+// ============================================================
+let data = {
+  banks: [],
+  transactions: [],
+  employees: [],
+  vendors: []
+};
+
+function save() { localStorage.setItem('fnw_data', JSON.stringify(data)); }
+function load() {
+  const d = localStorage.getItem('fnw_data');
+  if (d) data = JSON.parse(d);
+}
+
+// ============================================================
+// UTILS
+// ============================================================
+const fmt = n => '₹' + Number(n||0).toLocaleString('en-IN');
+const now = () => new Date().toISOString().split('T')[0];
+const monthYear = (d) => { const dt = new Date(d||Date.now()); return dt.getMonth() + '-' + dt.getFullYear(); }
+const currentMonthYear = () => { const dt = new Date(); return dt.getMonth() + '-' + dt.getFullYear(); }
+const monthName = (i) => ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][i];
+const uid = () => Date.now().toString(36) + Math.random().toString(36).substr(2,5);
+
+function setDate(id) { const el = document.getElementById(id); if(el) el.value = now(); }
+
+// ============================================================
+// SCREENS & MODALS
+// ============================================================
+const screens = ['dashboard','transactions','banks','salary','vendors','reports'];
+const navMap = { dashboard:'nav-dashboard', transactions:'nav-transactions', banks:'nav-banks', salary:'nav-salary', reports:'nav-reports' };
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const key = id.replace('screen-','');
+  if(navMap[key]) document.getElementById(navMap[key]).classList.add('active');
+  if(id==='screen-dashboard') renderDashboard();
+  if(id==='screen-banks') renderBanks();
+  if(id==='screen-transactions') renderTransactions('all');
+  if(id==='screen-salary') renderSalary();
+  if(id==='screen-vendors') renderVendors();
+  if(id==='screen-reports') renderReport('pl');
+}
+
+function openModal(id) {
+  populateBankSelects();
+  setDate('inc-date'); setDate('exp-date');
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if(e.target === m) m.classList.remove('open'); });
+});
+
+// ============================================================
+// POPULATE BANK DROPDOWNS
+// ============================================================
+function populateBankSelects() {
+  ['inc-bank','exp-bank'].forEach(id => {
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.innerHTML = '<option value="">-- Select Account --</option>';
+    data.banks.forEach(b => { el.innerHTML += `<option value="${b.id}">${b.name}</option>`; });
+  });
+}
+
+// ============================================================
+// BANK ACCOUNTS
+// ============================================================
+function addBank() {
+  const name = document.getElementById('bank-name').value.trim();
+  const bank = document.getElementById('bank-bank').value.trim();
+  const accno = document.getElementById('bank-accno').value.trim();
+  const balance = parseFloat(document.getElementById('bank-balance').value)||0;
+  const ifsc = document.getElementById('bank-ifsc').value.trim();
+  if(!name) return alert('Enter account name');
+  data.banks.push({ id: uid(), name, bank, accno, balance, ifsc });
+  save(); closeModal('modal-add-bank'); renderBanks();
+  ['bank-name','bank-bank','bank-accno','bank-balance','bank-ifsc'].forEach(i => document.getElementById(i).value='');
+}
+
+function renderBanks() {
+  const list = document.getElementById('bank-list');
+  if(!data.banks.length) { list.innerHTML = '<div class="empty-state"><div class="emoji">🏦</div><p>No bank accounts added yet.</p></div>'; }
+  else {
+    list.innerHTML = data.banks.map(b => `
+      <div class="bank-card">
+        <div class="bank-name">${b.bank || 'Bank Account'}</div>
+        <div style="font-size:13px;font-weight:700;margin-bottom:4px;">${b.name}</div>
+        <div class="bank-balance">${fmt(b.balance)}</div>
+        <div class="bank-account">**** ${(b.accno||'').slice(-4) || 'XXXX'} &nbsp;|&nbsp; ${b.ifsc||'—'}</div>
+        <button class="btn btn-sm btn-outline" style="margin-top:12px;" onclick="deleteBank('${b.id}')">🗑 Remove</button>
+      </div>`).join('');
+  }
+  const total = data.banks.reduce((s,b) => s+b.balance, 0);
+  document.getElementById('total-balance-big').textContent = fmt(total);
+  document.getElementById('bank-count-text').textContent = `Across ${data.banks.length} account${data.banks.length!==1?'s':''}`;
+}
+
+function deleteBank(id) {
+  if(!confirm('Remove this bank account?')) return;
+  data.banks = data.banks.filter(b => b.id !== id);
+  save(); renderBanks();
+}
+
+// ============================================================
+// INCOME
+// ============================================================
+function addIncome() {
+  const customer = document.getElementById('inc-customer').value.trim();
+  const amount = parseFloat(document.getElementById('inc-amount').value)||0;
+  const date = document.getElementById('inc-date').value || now();
+  const plan = document.getElementById('inc-plan').value;
+  const mode = document.getElementById('inc-mode').value;
+  const bankId = document.getElementById('inc-bank').value;
+  const invoice = document.getElementById('inc-invoice').value.trim();
+  if(!customer||!amount) return alert('Enter customer name and amount');
+  data.transactions.push({ id:uid(), type:'income', name:customer, amount, date, category:plan, mode, bankId, ref:invoice, icon:'💰' });
+  if(bankId) { const b = data.banks.find(b=>b.id===bankId); if(b) b.balance += amount; }
+  save(); closeModal('modal-add-income'); renderDashboard();
+  ['inc-customer','inc-amount','inc-invoice'].forEach(i => document.getElementById(i).value='');
+}
+
+// ============================================================
+// EXPENSE
+// ============================================================
+function addExpense() {
+  const desc = document.getElementById('exp-desc').value.trim();
+  const amount = parseFloat(document.getElementById('exp-amount').value)||0;
+  const date = document.getElementById('exp-date').value || now();
+  const cat = document.getElementById('exp-cat').value;
+  const mode = document.getElementById('exp-mode').value;
+  const bankId = document.getElementById('exp-bank').value;
+  const notes = document.getElementById('exp-notes').value.trim();
+  if(!desc||!amount) return alert('Enter description and amount');
+  const icons = {'Electricity Bill':'💡','Fuel / Travel':'⛽','Office Supplies':'📦','Equipment / Hardware':'🔧','Tower Rent':'📡','Maintenance':'🔨','Bandwidth / NOC':'🌐','Marketing':'📢','Miscellaneous':'💼'};
+  data.transactions.push({ id:uid(), type:'expense', name:desc, amount, date, category:cat, mode, bankId, ref:notes, icon:icons[cat]||'💸' });
+  if(bankId) { const b = data.banks.find(b=>b.id===bankId); if(b) b.balance -= amount; }
+  save(); closeModal('modal-add-expense'); renderDashboard();
+  ['exp-desc','exp-amount','exp-notes'].forEach(i => document.getElementById(i).value='');
+}
+
+// ============================================================
+// EMPLOYEES
+// ============================================================
+function addEmployee() {
+  const name = document.getElementById('emp-name').value.trim();
+  const empid = document.getElementById('emp-id').value.trim();
+  const desg = document.getElementById('emp-desg').value.trim();
+  const dept = document.getElementById('emp-dept').value;
+  const salary = parseFloat(document.getElementById('emp-salary').value)||0;
+  const upi = document.getElementById('emp-upi').value.trim();
+  if(!name||!salary) return alert('Enter name and salary');
+  data.employees.push({ id:uid(), name, empid, desg, dept, salary, upi, paidMonths:[] });
+  save(); closeModal('modal-add-employee'); renderSalary();
+  ['emp-name','emp-id','emp-desg','emp-salary','emp-upi'].forEach(i => document.getElementById(i).value='');
+}
+
+let payingEmpId = null;
+function openPaySalary(empId) {
+  payingEmpId = empId;
+  const emp = data.employees.find(e=>e.id===empId);
+  document.getElementById('pay-salary-body').innerHTML = `
+    <p style="margin-bottom:14px;color:var(--text2);">Mark salary as paid for <strong style="color:var(--text)">${emp.name}</strong></p>
+    <div class="summary-row"><span class="summary-key">Amount</span><span class="summary-val green">${fmt(emp.salary)}</span></div>
+    <div class="form-group" style="margin-top:14px;"><label class="form-label">Debit from Bank</label>
+      <select class="form-select" id="pay-sal-bank"><option value="">-- Cash / Other --</option>${data.banks.map(b=>`<option value="${b.id}">${b.name}</option>`).join('')}</select>
+    </div>`;
+  openModal('modal-pay-salary');
+}
+
+function confirmPaySalary() {
+  const emp = data.employees.find(e=>e.id===payingEmpId);
+  const cm = currentMonthYear();
+  if(emp.paidMonths.includes(cm)) return alert('Already marked as paid this month!');
+  emp.paidMonths.push(cm);
+  const bankId = document.getElementById('pay-sal-bank').value;
+  data.transactions.push({ id:uid(), type:'salary', name:'Salary: '+emp.name, amount:emp.salary, date:now(), category:emp.dept, mode:'Bank Transfer', bankId, ref:emp.empid, icon:'👷' });
+  if(bankId) { const b = data.banks.find(b=>b.id===bankId); if(b) b.balance -= emp.salary; }
+  save(); closeModal('modal-pay-salary'); renderSalary();
+}
+
+function renderSalary() {
+  const cm = currentMonthYear();
+  const totalPayroll = data.employees.reduce((s,e)=>s+e.salary,0);
+  const paid = data.employees.filter(e=>e.paidMonths.includes(cm)).reduce((s,e)=>s+e.salary,0);
+  document.getElementById('total-payroll').textContent = fmt(totalPayroll);
+  document.getElementById('paid-salary').textContent = fmt(paid);
+  document.getElementById('pending-salary').textContent = fmt(totalPayroll-paid);
+  const list = document.getElementById('employee-list');
+  if(!data.employees.length) { list.innerHTML = '<div class="empty-state"><div class="emoji">👷</div><p>No employees added yet.</p></div>'; return; }
+  list.innerHTML = data.employees.map(emp => {
+    const isPaid = emp.paidMonths.includes(cm);
+    return `<div class="list-item">
+      <div class="list-item-header">
+        <div><div class="list-item-title">👤 ${emp.name}</div><div class="list-item-sub">${emp.empid||''} • ${emp.desg||''} • ${emp.dept}</div></div>
+        <span class="badge ${isPaid?'badge-green':'badge-red'}">${isPaid?'✅ Paid':'⏳ Pending'}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+        <div style="font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:var(--accent2)">${fmt(emp.salary)}<span style="font-size:11px;color:var(--text2);font-family:'Nunito';">/mo</span></div>
+        <div style="display:flex;gap:6px;">
+          ${!isPaid ? `<button class="btn btn-sm btn-success" onclick="openPaySalary('${emp.id}')">Pay</button>` : ''}
+          <button class="btn btn-sm btn-outline" onclick="deleteEmployee('${emp.id}')">🗑</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function deleteEmployee(id) {
+  if(!confirm('Remove this employee?')) return;
+  data.employees = data.employees.filter(e=>e.id!==id);
+  save(); renderSalary();
+}
+
+// ============================================================
+// VENDORS
+// ============================================================
+function addVendor() {
+  const name = document.getElementById('vnd-name').value.trim();
+  const type = document.getElementById('vnd-type').value;
+  const contact = document.getElementById('vnd-contact').value.trim();
+  const amount = parseFloat(document.getElementById('vnd-amount').value)||0;
+  const due = parseInt(document.getElementById('vnd-due').value)||1;
+  if(!name||!amount) return alert('Enter vendor name and amount');
+  data.vendors.push({ id:uid(), name, type, contact, amount, due, paidMonths:[] });
+  save(); closeModal('modal-add-vendor'); renderVendors();
+  ['vnd-name','vnd-contact','vnd-amount','vnd-due'].forEach(i => document.getElementById(i).value='');
+}
+
+let payingVndId = null;
+function openPayVendor(vndId) {
+  payingVndId = vndId;
+  const v = data.vendors.find(v=>v.id===vndId);
+  document.getElementById('pay-vendor-body').innerHTML = `
+    <p style="margin-bottom:14px;color:var(--text2);">Record payment to <strong style="color:var(--text)">${v.name}</strong></p>
+    <div class="summary-row"><span class="summary-key">Amount</span><span class="summary-val green">${fmt(v.amount)}</span></div>
+    <div class="form-group" style="margin-top:14px;"><label class="form-label">Debit from Bank</label>
+      <select class="form-select" id="pay-vnd-bank"><option value="">-- Cash / Other --</option>${data.banks.map(b=>`<option value="${b.id}">${b.name}</option>`).join('')}</select>
+    </div>
+    <div class="form-group"><label class="form-label">Reference / Invoice</label><input class="form-input" id="pay-vnd-ref" placeholder="Optional" /></div>`;
+  openModal('modal-pay-vendor');
+}
+
+function confirmPayVendor() {
+  const v = data.vendors.find(v=>v.id===payingVndId);
+  const cm = currentMonthYear();
+  if(v.paidMonths.includes(cm)) return alert('Already paid this month!');
+  v.paidMonths.push(cm);
+  const bankId = document.getElementById('pay-vnd-bank').value;
+  const ref = document.getElementById('pay-vnd-ref').value.trim();
+  data.transactions.push({ id:uid(), type:'vendor', name:'Vendor: '+v.name, amount:v.amount, date:now(), category:v.type, mode:'Bank Transfer', bankId, ref, icon:'🏭' });
+  if(bankId) { const b = data.banks.find(b=>b.id===bankId); if(b) b.balance -= v.amount; }
+  save(); closeModal('modal-pay-vendor'); renderVendors();
+}
+
+function renderVendors() {
+  const cm = currentMonthYear();
+  const list = document.getElementById('vendor-list');
+  if(!data.vendors.length) { list.innerHTML = '<div class="empty-state"><div class="emoji">🏭</div><p>No vendors added yet.<br>Add bandwidth providers, tower rents, etc.</p></div>'; return; }
+  const today = new Date().getDate();
+  list.innerHTML = data.vendors.map(v => {
+    const isPaid = v.paidMonths.includes(cm);
+    const overdue = !isPaid && today > v.due;
+    return `<div class="list-item">
+      <div class="list-item-header">
+        <div><div class="list-item-title">🏭 ${v.name}</div><div class="list-item-sub">${v.type} • Due: ${v.due}${v.due===1?'st':v.due===2?'nd':v.due===3?'rd':'th'} of month</div></div>
+        <span class="badge ${isPaid?'badge-green':overdue?'badge-red':'badge-orange'}">${isPaid?'✅ Paid':overdue?'⚠️ Overdue':'⏳ Due'}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+        <div style="font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:var(--accent4)">${fmt(v.amount)}<span style="font-size:11px;color:var(--text2);font-family:'Nunito';">/mo</span></div>
+        <div style="display:flex;gap:6px;">
+          ${!isPaid ? `<button class="btn btn-sm btn-success" onclick="openPayVendor('${v.id}')">Pay</button>` : ''}
+          <button class="btn btn-sm btn-outline" onclick="deleteVendor('${v.id}')">🗑</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function deleteVendor(id) {
+  if(!confirm('Remove this vendor?')) return;
+  data.vendors = data.vendors.filter(v=>v.id!==id);
+  save(); renderVendors();
+}
+
+// ============================================================
+// TRANSACTIONS
+// ============================================================
+let currentTxnFilter = 'all';
+function filterTxn(type, el) {
+  currentTxnFilter = type;
+  document.querySelectorAll('#screen-transactions .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderTransactions(type);
+}
+
+function renderTransactions(type) {
+  let txns = [...data.transactions].sort((a,b)=>b.date.localeCompare(a.date));
+  if(type!=='all') txns = txns.filter(t=>t.type===type);
+  const list = document.getElementById('all-txn-list');
+  if(!txns.length) { list.innerHTML = '<div class="empty-state"><div class="emoji">📂</div><p>No transactions here yet.</p></div>'; return; }
+  list.innerHTML = txns.map(t => txnHTML(t)).join('');
+}
+
+function txnHTML(t) {
+  const isIncome = t.type==='income';
+  const color = isIncome ? 'var(--accent3)' : 'var(--danger)';
+  const sign = isIncome ? '+' : '-';
+  const bg = isIncome ? 'rgba(63,185,80,0.12)' : t.type==='salary'?'rgba(88,166,255,0.12)':t.type==='vendor'?'rgba(210,153,34,0.12)':'rgba(248,81,73,0.12)';
+  const amtColor = isIncome ? 'var(--accent3)' : t.type==='salary'?'var(--accent2)':t.type==='vendor'?'var(--accent4)':'var(--danger)';
+  return `<div class="txn-item">
+    <div class="txn-icon" style="background:${bg}">${t.icon||'💰'}</div>
+    <div class="txn-info">
+      <div class="txn-name">${t.name}</div>
+      <div class="txn-cat">${t.category||''} • ${t.mode||''}</div>
+    </div>
+    <div>
+      <div class="txn-amount" style="color:${amtColor}">${isIncome?'+':'-'}${fmt(t.amount)}</div>
+      <div class="txn-date">${t.date}</div>
+    </div>
+  </div>`;
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function renderDashboard() {
+  const cm = currentMonthYear();
+  const monthTxns = data.transactions.filter(t => monthYear(t.date)===cm);
+  const income = monthTxns.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
+  const expense = monthTxns.filter(t=>t.type!=='income').reduce((s,t)=>s+t.amount,0);
+  const profit = income - expense;
+  const totalBalance = data.banks.reduce((s,b)=>s+b.balance,0);
+
+  document.getElementById('dash-balance').textContent = fmt(totalBalance);
+  document.getElementById('dash-accounts').textContent = data.banks.length + ' account' + (data.banks.length!==1?'s':'');
+  document.getElementById('dash-income').textContent = fmt(income);
+  document.getElementById('dash-income-count').textContent = monthTxns.filter(t=>t.type==='income').length + ' entries';
+  document.getElementById('dash-expense').textContent = fmt(expense);
+  document.getElementById('dash-expense-count').textContent = monthTxns.filter(t=>t.type!=='income').length + ' entries';
+  document.getElementById('dash-profit').textContent = fmt(profit);
+  document.getElementById('dash-profit-label').style.color = profit>=0 ? 'var(--accent3)' : 'var(--danger)';
+  document.getElementById('dash-profit').style.color = profit>=0 ? 'var(--accent3)' : 'var(--danger)';
+
+  // Render chart (last 6 months)
+  const months = [];
+  for(let i=5;i>=0;i--) { const d=new Date(); d.setMonth(d.getMonth()-i); months.push({key:d.getMonth()+'-'+d.getFullYear(),label:monthName(d.getMonth())}); }
+  const maxVal = Math.max(...months.map(m => {
+    const inc = data.transactions.filter(t=>t.type==='income'&&monthYear(t.date)===m.key).reduce((s,t)=>s+t.amount,0);
+    const exp = data.transactions.filter(t=>t.type!=='income'&&monthYear(t.date)===m.key).reduce((s,t)=>s+t.amount,0);
+    return Math.max(inc,exp);
+  }), 1);
+  document.getElementById('dash-chart').innerHTML = months.map(m => {
+    const inc = data.transactions.filter(t=>t.type==='income'&&monthYear(t.date)===m.key).reduce((s,t)=>s+t.amount,0);
+    const exp = data.transactions.filter(t=>t.type!=='income'&&monthYear(t.date)===m.key).reduce((s,t)=>s+t.amount,0);
+    const ih = Math.max(Math.round((inc/maxVal)*70),2);
+    const eh = Math.max(Math.round((exp/maxVal)*70),2);
+    return `<div class="chart-bar-col">
+      <div class="chart-bar" style="height:${ih}px;background:var(--accent3);width:45%;"></div>
+      <div class="chart-bar" style="height:${eh}px;background:var(--danger);width:45%;margin-left:55%;margin-top:-${eh}px;opacity:0.8;"></div>
+      <div class="chart-label">${m.label}</div>
+    </div>`;
+  }).join('');
+
+  // Alerts
+  const cm2 = currentMonthYear();
+  const today = new Date().getDate();
+  let alerts = '';
+  const overdue = data.vendors.filter(v=>!v.paidMonths.includes(cm2)&&today>v.due);
+  if(overdue.length) alerts += `<div class="alert alert-warn">⚠️ ${overdue.length} vendor payment${overdue.length>1?'s':''} overdue!</div>`;
+  const unpaidSal = data.employees.filter(e=>!e.paidMonths.includes(cm2));
+  if(unpaidSal.length) alerts += `<div class="alert alert-info">👷 ${unpaidSal.length} employee salary${unpaidSal.length>1?'s':''} pending this month.</div>`;
+  document.getElementById('dash-alerts').innerHTML = alerts;
+
+  // Recent transactions
+  const recent = [...data.transactions].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+  const rlist = document.getElementById('dash-recent-txn');
+  if(!recent.length) rlist.innerHTML = '<div class="empty-state"><div class="emoji">📂</div><p>No transactions yet.<br>Add income or expense to start.</p></div>';
+  else rlist.innerHTML = recent.map(t=>txnHTML(t)).join('');
+}
+
+// ============================================================
+// REPORTS
+// ============================================================
+let currentReport = 'pl';
+function showReport(type, el) {
+  currentReport = type;
+  document.querySelectorAll('#screen-reports .tab').forEach(t=>t.classList.remove('active'));
+  if(el) el.classList.add('active');
+  renderReport(type);
+}
+
+function renderReport(type) {
+  const rc = document.getElementById('report-content');
+  const cm = currentMonthYear();
+  const dt = new Date();
+
+  if(type==='pl') {
+    const months = [];
+    for(let i=2;i>=0;i--) { const d=new Date(); d.setMonth(d.getMonth()-i); months.push({key:d.getMonth()+'-'+d.getFullYear(),label:monthName(d.getMonth())+' '+d.getFullYear()}); }
+    rc.innerHTML = months.map(m => {
+      const inc = data.transactions.filter(t=>t.type==='income'&&monthYear(t.date)===m.key).reduce((s,t)=>s+t.amount,0);
+      const sal = data.transactions.filter(t=>t.type==='salary'&&monthYear(t.date)===m.key).reduce((s,t)=>s+t.amount,0);
+      const vnd = data.transactions.filter(t=>t.type==='vendor'&&monthYear(t.date)===m.key).reduce((s,t)=>s+t.amount,0);
+      const exp = data.transactions.filter(t=>t.type==='expense'&&monthYear(t.date)===m.key).reduce((s,t)=>s+t.amount,0);
+      const net = inc - sal - vnd - exp;
+      return `<div class="card">
+        <div class="card-title">📅 ${m.label}</div>
+        <div class="summary-row"><span class="summary-key">Total Revenue</span><span class="summary-val" style="color:var(--accent3)">${fmt(inc)}</span></div>
+        <div class="summary-row"><span class="summary-key">Salary Expenses</span><span class="summary-val" style="color:var(--danger)">${fmt(sal)}</span></div>
+        <div class="summary-row"><span class="summary-key">Vendor Payments</span><span class="summary-val" style="color:var(--danger)">${fmt(vnd)}</span></div>
+        <div class="summary-row"><span class="summary-key">Daily Expenses</span><span class="summary-val" style="color:var(--danger)">${fmt(exp)}</span></div>
+        <hr class="divider">
+        <div class="summary-row"><span class="summary-key" style="font-weight:700">Net Profit / Loss</span><span class="summary-val" style="color:${net>=0?'var(--accent3)':'var(--danger)'};font-size:20px">${fmt(net)}</span></div>
+      </div>`;
+    }).join('');
+  }
+
+  if(type==='expense-cat') {
+    const cats = {};
+    data.transactions.filter(t=>t.type==='expense').forEach(t => { cats[t.category]=(cats[t.category]||0)+t.amount; });
+    const total = Object.values(cats).reduce((s,v)=>s+v,0)||1;
+    const colors = ['var(--accent2)','var(--accent3)','var(--danger)','var(--accent4)','#bc8cff','#39d353','#ff7b72'];
+    const entries = Object.entries(cats).sort((a,b)=>b[1]-a[1]);
+    rc.innerHTML = `<div class="card"><div class="card-title">Expense by Category</div>` +
+      (entries.length ? entries.map(([cat,amt],i) => `
+        <div style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span>${cat}</span><span style="font-family:'Rajdhani',sans-serif;font-weight:700">${fmt(amt)}</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${Math.round(amt/total*100)}%;background:${colors[i%colors.length]}"></div></div>
+        </div>`).join('') : '<div class="empty-state" style="padding:20px 0"><p>No expense data yet</p></div>') + '</div>';
+  }
+
+  if(type==='salary-rep') {
+    rc.innerHTML = `<div class="card"><div class="card-title">Monthly Salary Report</div>` +
+      (data.employees.length ? data.employees.map(e => {
+        const cm2 = currentMonthYear();
+        const isPaid = e.paidMonths.includes(cm2);
+        return `<div class="summary-row"><span class="summary-key">${e.name}<br><small style="font-size:10px;color:var(--text2)">${e.desg||e.dept}</small></span><div style="text-align:right"><div class="summary-val">${fmt(e.salary)}</div><span class="badge ${isPaid?'badge-green':'badge-red'}" style="margin-top:3px">${isPaid?'Paid':'Pending'}</span></div></div>`;
+      }).join('') : '<div class="empty-state" style="padding:20px 0"><p>No employees added yet</p></div>') + '</div>';
+  }
+
+  if(type==='vendor-rep') {
+    rc.innerHTML = `<div class="card"><div class="card-title">Vendor Payment Report</div>` +
+      (data.vendors.length ? data.vendors.map(v => {
+        const cm2 = currentMonthYear();
+        const isPaid = v.paidMonths.includes(cm2);
+        return `<div class="summary-row"><span class="summary-key">${v.name}<br><small style="font-size:10px;color:var(--text2)">${v.type}</small></span><div style="text-align:right"><div class="summary-val">${fmt(v.amount)}</div><span class="badge ${isPaid?'badge-green':'badge-red'}" style="margin-top:3px">${isPaid?'Paid':'Pending'}</span></div></div>`;
+      }).join('') : '<div class="empty-state" style="padding:20px 0"><p>No vendors added yet</p></div>') + '</div>';
+  }
+}
+
+function exportReport() {
+  const dt = new Date();
+  const cm = currentMonthYear();
+  const inc = data.transactions.filter(t=>t.type==='income'&&monthYear(t.date)===cm).reduce((s,t)=>s+t.amount,0);
+  const exp = data.transactions.filter(t=>t.type!=='income'&&monthYear(t.date)===cm).reduce((s,t)=>s+t.amount,0);
+  const text = `FIBER NETWORK WORKS\nFinancial Report - ${monthName(dt.getMonth())} ${dt.getFullYear()}\n${'='.repeat(35)}\nTotal Revenue: ${fmt(inc)}\nTotal Expenses: ${fmt(exp)}\nNet Profit/Loss: ${fmt(inc-exp)}\n\nTotal Bank Balance: ${fmt(data.banks.reduce((s,b)=>s+b.balance,0))}\nEmployees: ${data.employees.length} | Vendors: ${data.vendors.length}\n\nGenerated by FNW Finance Manager`;
+  if(navigator.share) { navigator.share({title:'FNW Finance Report',text}); }
+  else { const a=document.createElement('a'); a.href='data:text/plain;charset=utf-8,'+encodeURIComponent(text); a.download='FNW_Report.txt'; a.click(); }
+}
+
+// ============================================================
+// SERVICE WORKER REGISTRATION
+// ============================================================
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js')
+      .then(reg => console.log('SW registered:', reg.scope))
+      .catch(err => console.log('SW failed:', err));
+  });
+}
+
+// PWA Install Prompt
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  setTimeout(() => {
+    if (!deferredPrompt) return;
+    const banner = document.createElement('div');
+    banner.id = 'install-banner';
+    banner.style.cssText = 'position:fixed;top:60px;left:12px;right:12px;background:#1c2333;border:1px solid #58a6ff;border-radius:10px;padding:12px 14px;z-index:999;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 4px 20px rgba(0,0,0,0.5)';
+    banner.innerHTML = `<div style="font-size:13px;color:#e6edf3"><strong>📲 Install App</strong><br><span style="color:#8b949e;font-size:11px">Add to Home Screen for full app experience</span></div><button onclick="installApp()" style="background:linear-gradient(135deg,#58a6ff,#1f6feb);border:none;color:#fff;padding:8px 14px;border-radius:7px;font-family:Rajdhani,sans-serif;font-weight:700;font-size:14px;cursor:pointer">Install</button><button onclick="document.getElementById('install-banner').remove()" style="background:transparent;border:none;color:#8b949e;font-size:20px;cursor:pointer;padding:0 4px">×</button>`;
+    document.body.appendChild(banner);
+  }, 3000);
+});
+
+function installApp() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => { deferredPrompt = null; const b=document.getElementById('install-banner'); if(b) b.remove(); });
+  }
+}
+
+// ============================================================
+// INIT
+// ============================================================
+document.getElementById('todayDate').textContent = new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+load();
+renderDashboard();
+</script>
+</body>
+</html>
